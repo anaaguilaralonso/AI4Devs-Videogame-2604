@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Invaders — Tests</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: monospace;
+    }
+
+    canvas {
+      display: block;
+      border: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="800" height="600" hidden></canvas>
+  <canvas id="resultsCanvas" width="800" height="600"></canvas>
+
+  <script type="module">
+    import { runEntityTests } from './entities.test.js';
+    import { runSystemTests } from './systems.test.js';
+
+    // === CONSTANTS ===
+
+    const LINE_HEIGHT = 22;
+    const PADDING = 20;
+    const PASS_COLOR = '#00FF41';
+    const FAIL_COLOR = '#FF4444';
+    const TITLE_COLOR = '#FFFFFF';
+    const SUMMARY_COLOR = '#AAAAAA';
+
+    const resultsCanvas = document.getElementById('resultsCanvas');
+    const ctx = resultsCanvas.getContext('2d');
+
+    // === RENDER ===
+
+    function drawResults(allResults) {
+      const passed = allResults.filter((r) => r.passed).length;
+      const failed = allResults.length - passed;
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, resultsCanvas.width, resultsCanvas.height);
+
+      ctx.font = '20px monospace';
+      ctx.fillStyle = TITLE_COLOR;
+      ctx.textAlign = 'left';
+      ctx.fillText('SPACE INVADERS — TEST RESULTS', PADDING, PADDING + 10);
+
+      ctx.font = '16px monospace';
+      ctx.fillStyle = SUMMARY_COLOR;
+      ctx.fillText(
+        `${passed} passed · ${failed} failed · ${allResults.length} total`,
+        PADDING,
+        PADDING + 36,
+      );
+
+      let y = PADDING + 70;
+
+      for (const result of allResults) {
+        const icon = result.passed ? '✓' : '✗';
+        const color = result.passed ? PASS_COLOR : FAIL_COLOR;
+
+        ctx.fillStyle = color;
+        ctx.fillText(`${icon}  ${result.name}`, PADDING, y);
+
+        if (!result.passed && result.detail) {
+          y += LINE_HEIGHT;
+          ctx.fillStyle = FAIL_COLOR;
+          ctx.font = '13px monospace';
+          ctx.fillText(`    ${result.detail}`, PADDING + 10, y);
+          ctx.font = '16px monospace';
+        }
+
+        y += LINE_HEIGHT;
+      }
+    }
+
+    // === RUN ===
+
+    const entityResults = runEntityTests();
+    const systemResults = runSystemTests();
+    const allResults = [...entityResults, ...systemResults];
+
+    drawResults(allResults);
+  </script>
+</body>
+</html>
